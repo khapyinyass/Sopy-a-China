@@ -1,0 +1,263 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap');
+
+:root {
+  --font-manrope: 'Outfit', sans-serif;
+  --font-inter: 'Inter', sans-serif;
+  --radius: 0.625rem;
+  --navy: #0F172A;
+  --gold: #D97706; /* Authentic gold accent */
+  --blue-brand: #2563EB; /* Premium royal blue */
+  --green: #10B981;
+  --mist: #F8FAFC;
+  --slate: #64748B;
+}
+
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-inter);
+  color: #334155;
+  background: #ffffff;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-manrope);
+  color: #0F172A;
+}
+
+/* Premium scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #F8FAFC;
+}
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #64748B;
+}
+
+/* Selection */
+::selection {
+  background: rgba(37, 99, 235, 0.12);
+  color: #2563EB;
+}
+
+/* Focus rings */
+*:focus-visible {
+  outline: 2px solid #2563EB;
+  outline-offset: 2px;
+}
+
+/* Smooth transitions */
+a, button {
+  transition: all 0.2s ease;
+}
+
+/* Premium input styles */
+input, textarea, select {
+  font-family: var(--font-inter);
+}
+
+/* Section spacing */
+.section-padding {
+  padding-top: 96px;
+  padding-bottom: 96px;
+}
+
+@media (max-width: 768px) {
+  .section-padding {
+    padding-top: 64px;
+    padding-bottom: 64px;
+  }
+}
+
+/* Blue shimmer effect */
+.gold-shimmer {
+  background: linear-gradient(
+    90deg,
+    #2563EB 0%,
+    #60A5FA 50%,
+    #2563EB 100%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: shimmer 3s ease infinite;
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+/* Premium card hover */
+.card-hover {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(15, 39, 71, 0.06), 0 12px 32px rgba(15, 39, 71, 0.10);
+}
+
+/* Navy gradient overlay */
+.navy-gradient {
+  background: linear-gradient(135deg, #0F2747 0%, #1A3A6B 50%, #0F2747 100%);
+}
+
+/* Subtle noise texture */
+.texture-overlay::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.025;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Status badges */
+.status-badge {
+  @apply inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold border;
+}
+
+/* Timeline */
+.timeline-line {
+  position: absolute;
+  left: 20px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(to bottom, #0F2747 0%, #E2E8F0 100%);
+}
+
+/* Admin sidebar */
+.admin-nav-item {
+  @apply flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-custom transition-all duration-200;
+}
+.admin-nav-item:hover {
+  @apply bg-navy-50 text-navy;
+}
+.admin-nav-item.active {
+  @apply bg-navy text-white;
+}
+
+/* Form inputs */
+.form-input {
+  @apply w-full px-4 py-3 rounded-lg border border-gray-200 bg-white text-text-body text-sm;
+  @apply placeholder:text-text-muted;
+  @apply focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy/50;
+  @apply transition-all duration-200;
+}
+
+.form-label {
+  @apply block text-sm font-semibold text-text-body mb-1.5;
+}
+
+/* Button variants */
+.btn-primary {
+  @apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg;
+  @apply bg-blue-600 text-white text-sm font-semibold;
+  @apply hover:bg-blue-700 active:bg-blue-800;
+  @apply transition-all duration-200 shadow-md hover:shadow-blue-600/20;
+}
+
+.btn-secondary {
+  @apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg;
+  @apply bg-white text-blue-600 text-sm font-semibold border border-blue-600;
+  @apply hover:bg-blue-50 active:bg-blue-100;
+  @apply transition-all duration-200;
+}
+
+.btn-gold {
+  @apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg;
+  @apply bg-gold text-white text-sm font-semibold;
+  @apply hover:bg-gold-dark;
+  @apply transition-all duration-200 shadow-gold;
+}
+
+/* Tracking timeline */
+.tracking-step {
+  position: relative;
+  padding-left: 52px;
+  padding-bottom: 32px;
+}
+.tracking-step::before {
+  content: '';
+  position: absolute;
+  left: 19px;
+  top: 36px;
+  bottom: 0;
+  width: 2px;
+  background: #E2E8F0;
+}
+.tracking-step:last-child::before {
+  display: none;
+}
+.tracking-step:last-child {
+  padding-bottom: 0;
+}
+
+/* Page transitions */
+.page-enter {
+  opacity: 0;
+  transform: translateY(8px);
+}
+.page-enter-active {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+/* ── Font size improvements (Fix #11) ───────────────── */
+/* Slightly larger base body for better readability */
+body {
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+/* Nav items slightly larger */
+nav a {
+  font-size: 14px;
+}
+
+/* Form labels */
+label {
+  font-size: 14px;
+}
+
+/* Small helper text */
+.text-xs {
+  font-size: 12.5px;
+}
+
+/* Admin table text */
+table td {
+  font-size: 14px;
+}
+
+table th {
+  font-size: 12px;
+}
+
+/* Admin sidebar */
+.admin-nav-item span {
+  font-size: 14px;
+}

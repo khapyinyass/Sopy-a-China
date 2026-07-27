@@ -1,0 +1,303 @@
+// prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model AdminUser {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String
+  role      String   @default("admin")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@map("admin_users")
+}
+
+model Customer {
+  id          String    @id @default(cuid())
+  email       String    @unique
+  fullName    String
+  companyName String?
+  whatsapp    String?
+  country     String?
+  firstSeenAt DateTime  @default(now())
+  lastSeenAt  DateTime  @updatedAt
+  inquiries   Inquiry[]
+  @@map("customers")
+}
+
+model Inquiry {
+  id          String   @id @default(cuid())
+  trackingId  String   @unique
+  customerId  String?
+  customer    Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
+
+  // Inquiry Type
+  type        String   @default("SOURCING") // "SOURCING" | "TRAVEL" | "INSPECTION"
+
+  // Buyer contact
+  fullName       String
+  companyName    String?
+  email          String
+  whatsapp       String?
+  country        String
+
+  // Product request (Sourcing Type)
+  productRequired     String?
+  quantity            String?
+  qualityGrade        String?
+  packagingPreference String?
+  additionalNotes     String?
+
+  // Travel Details (Travel Type)
+  travelStartDate       String?
+  travelEndDate         String?
+  travelPassportNumber  String?
+  travelDestinationCities String?
+  travelVisaRequired    Boolean?
+  travelAdmissionAssistance Boolean? @default(false)
+
+  // Factory Inspection Details (Inspection Type)
+  factoryName         String?
+  factoryAddress      String?
+  factoryContactPerson String?
+  factoryContactPhone String?
+  inspectionScope     String?
+
+  // Destination & delivery (extended)
+  destinationCountry  String?
+  destinationCity     String?
+  destinationState    String?
+  destinationAddress  String?
+  destinationPort     String?
+  preferredShipping   String?   // Air / Sea / Road / Not Sure
+  deliveryType        String?   // Port delivery / Door delivery / Not sure
+  orderUrgency        String?   // Standard / Urgent / Flexible
+  orderPurpose        String?   // commercial import / wholesale / retail / personal use
+  logisticsNotes      String?
+
+  // Timeline
+  targetTimeline      String?
+
+  // Terms
+  termsAccepted       Boolean  @default(false)
+  termsAcceptedAt     DateTime?
+
+  // Status
+  status      InquiryStatus @default(RECEIVED)
+  adminNotes  String?
+  buyerNotes  String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  statusHistory   InquiryStatusHistory[]
+  invoice         Invoice?
+  shipmentUpdates ShipmentUpdate[]
+  emailLogs       EmailLog[]
+  evidenceImages  EvidenceImage[]
+
+  @@map("inquiries")
+}
+
+enum InquiryStatus {
+  RECEIVED
+  UNDER_REVIEW
+  PRICE_VERIFICATION
+  QUOTATION_READY
+  AWAITING_CONFIRMATION
+  INVOICE_SENT
+  PAYMENT_RECEIVED
+  SOURCING_IN_PROGRESS
+  GOODS_PURCHASED
+  SHIPMENT_IN_PROGRESS
+  DELIVERED
+  CLOSED
+  CANCELLED
+
+  // Factory Inspection specific
+  INSPECTION_REQUESTED
+  INSPECTION_SCHEDULED
+  INSPECTION_IN_PROGRESS
+  INSPECTION_REPORT_READY
+  INSPECTION_COMPLETED
+
+  // Travel Assistance specific
+  TRAVEL_REQUESTED
+  TRAVEL_REVIEWING
+  TRAVEL_ITINERARY_PROPOSED
+  TRAVEL_INVITATION_SENT
+  TRAVEL_ARRANGEMENTS_CONFIRMED
+  TRAVEL_COMPLETED
+}
+
+model InquiryStatusHistory {
+  id             String        @id @default(cuid())
+  inquiryId      String
+  inquiry        Inquiry       @relation(fields: [inquiryId], references: [id], onDelete: Cascade)
+  status         InquiryStatus
+  note           String?
+  visibleToBuyer Boolean       @default(true)
+  createdAt      DateTime      @default(now())
+  createdBy      String?
+  @@map("inquiry_status_history")
+}
+
+// Evidence / proof images linked to inquiry stages
+model EvidenceImage {
+  id             String   @id @default(cuid())
+  inquiryId      String
+  inquiry        Inquiry  @relation(fields: [inquiryId], references: [id], onDelete: Cascade)
+  url            String
+  filename       String
+  caption        String?
+  stage          String?
+  visibleToBuyer Boolean  @default(true)
+  uploadedBy     String?
+  createdAt      DateTime @default(now())
+  @@map("evidence_images")
+}
+
+model Invoice {
+  id            String        @id @default(cuid())
+  inquiryId     String        @unique
+  inquiry       Inquiry       @relation(fields: [inquiryId], references: [id], onDelete: Cascade)
+  invoiceNumber String        @unique
+  buyerName     String
+  product       String
+  quantity      String
+
+  // Cost breakdown
+  unitPrice           Float
+  packagingCost       Float?
+  sourcingFee         Float?
+  inlandTransportCost Float?
+  shippingCost        Float?
+  otherCharges        Float?
+  totalAmount         Float
+
+  currency      String        @default("USD")
+  paymentStatus PaymentStatus @default(PENDING)
+  issueDate     DateTime      @default(now())
+  dueDate       DateTime?
+  notes         String?
+  bankDetails   String?
+
+  // Shipping details
+  shippingNotes          String?
+  shippingEstimateStatus String?  @default("estimated") // "estimated" | "confirmed"
+
+  sentAt DateTime?
+  paidAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  paymentRecords PaymentRecord[]
+  @@map("invoices")
+}
+
+enum PaymentStatus {
+  PENDING
+  PARTIALLY_PAID
+  PAID
+  OVERDUE
+  CANCELLED
+}
+
+model PaymentRecord {
+  id          String   @id @default(cuid())
+  invoiceId   String
+  invoice     Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  amount      Float
+  currency    String   @default("USD")
+  method      String?
+  reference   String?
+  notes       String?
+  confirmedBy String?
+  createdAt   DateTime @default(now())
+  @@map("payment_records")
+}
+
+model ShipmentUpdate {
+  id             String   @id @default(cuid())
+  inquiryId      String
+  inquiry        Inquiry  @relation(fields: [inquiryId], references: [id], onDelete: Cascade)
+  title          String
+  description    String?
+  location       String?
+  stage          String?
+  visibleToBuyer Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  createdBy      String?
+  @@map("shipment_updates")
+}
+
+model EmailLog {
+  id        String   @id @default(cuid())
+  inquiryId String?
+  inquiry   Inquiry? @relation(fields: [inquiryId], references: [id], onDelete: SetNull)
+  to        String
+  subject   String
+  template  String
+  status    String   @default("sent")
+  error     String?
+  createdAt DateTime @default(now())
+  @@map("email_logs")
+}
+
+model EmailTemplate {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  subject   String
+  body      String
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@map("email_templates")
+}
+
+model Settings {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     String
+  updatedAt DateTime @updatedAt
+  @@map("settings")
+}
+
+// Admin-managed public website images
+model SiteImage {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  label       String
+  url         String
+  description String?
+  updatedAt   DateTime @updatedAt
+  updatedBy   String?
+  @@map("site_images")
+}
+
+model TrustItem {
+  id          String   @id @default(cuid())
+  type        String   // "TESTIMONIAL" | "DELIVERY_PROOF" | "FACTORY_VISIT" | "VERIFICATION_REPORT"
+  title       String
+  description String?
+  mediaUrl    String?  // Optional image / video / document URL
+  rating      Int?     // For testimonials (1-5)
+  authorName  String?  // For testimonials
+  authorRole  String?  // For testimonials
+  companyName String?  // For testimonials / delivery proofs
+  date        DateTime @default(now())
+  featured    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("trust_items")
+}
